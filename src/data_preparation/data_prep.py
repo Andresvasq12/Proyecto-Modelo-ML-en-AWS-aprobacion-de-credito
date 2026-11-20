@@ -1,68 +1,62 @@
-import unicodedata
-from pathlib import Path
+"""
+Carga de datos, creación del target y split train/test.
 
-import numpy as np
+El preprocesamiento de features vive en `preprocessing.build_preprocessor()`
+para poder guardarse junto con el modelo. Ejecutar desde la raíz del proyecto:
+
+    uv run python -m src.data_preparation.data_prep
+"""
 import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
-import config
-import utils
-import diccionarios_mapeos
+
+from . import config
+from .preprocessing import build_preprocessor
 
 
-# Cargar datos
-df = pd.read_excel(config.RUTA_DATOS)
-
-# Filtrar registros con clases válidas y crear columna target binaria
-df_1 = df[df[config.TARGET_ORIGINAL].isin(config.CLASES)].copy()
-df_1[config.TARGET] = (df_1[config.TARGET_ORIGINAL] == config.CLASE_POSITIVA).astype(int)
-df_1 = df_1.drop(columns=[config.TARGET_ORIGINAL])
-
-print(f"Cantidad de registros: {len(df_1)}")
+def cargar_datos(ruta=config.RUTA_DATOS) -> pd.DataFrame:
+    return pd.read_excel(ruta)
 
 
-#Separar en train y test
-X = df_1.drop(columns=[config.TARGET])
-y = df_1[config.TARGET]
+def preparar_target(df: pd.DataFrame) -> pd.DataFrame:
+    """Filtra las clases válidas y crea el target binario (1 = Aprobada)."""
+    df_1 = df[df[config.TARGET_ORIGINAL].isin(config.CLASES)].copy()
+    df_1[config.TARGET] = (df_1[config.TARGET_ORIGINAL] == config.CLASE_POSITIVA).astype(int)
+    return df_1.drop(columns=[config.TARGET_ORIGINAL])
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=config.TEST_SIZE, random_state=config.RANDOM_STATE, stratify=y
-)
 
-print('Train:', X_train.shape, '| Test:', X_test.shape)
-pd.concat([y_train.value_counts(normalize=True).rename('train'),
-           y_test.value_counts(normalize=True).rename('test')], axis=1)
+def dividir(df: pd.DataFrame):
+    X = df.drop(columns=[config.TARGET])
+    y = df[config.TARGET]
+    return train_test_split(
+        X, y, test_size=config.TEST_SIZE, random_state=config.RANDOM_STATE, stratify=y
+    )
 
-#Variables categoricas
 
-cols_cat = config.VARIABLES_CATEGORICAS
-cat_vars_with_na = [v for v in cols_cat if X_train[v].isnull().sum() > 0]
-with_string_missing = [v for v in cat_vars_with_na if X_train[v].isnull().mean() > config.UMBRAL_MISSING]
-with_frequent_category = [v for v in cat_vars_with_na if X_train[v].isnull().mean() <= config.UMBRAL_MISSING]
+def cargar_split(ruta=config.RUTA_DATOS):
+    """Devuelve X_train, X_test, y_train, y_test con las features CRUDAS."""
+    df = preparar_target(cargar_datos(ruta))
+    return dividir(df)
 
-# > 10% -> 'Missing'
-X_train[with_string_missing] = X_train[with_string_missing].fillna('Missing')
-X_test[with_string_missing] = X_test[with_string_missing].fillna('Missing')
 
-# < 10% -> moda calculada en train
-modas = {v: X_train[v].mode()[0] for v in with_frequent_category}
-X_train = X_train.fillna(value=modas)
-X_test = X_test.fillna(value=modas)
+def guardar(X_train, X_test, y_train, y_test, carpeta=config.CARPETA_SALIDA):
+    carpeta.mkdir(parents=True, exist_ok=True)
+    X_train.assign(**{config.TARGET: y_train}).to_csv(carpeta / 'train.csv', index=False)
+    X_test.assign(**{config.TARGET: y_test}).to_csv(carpeta / 'test.csv', index=False)
 
-print('Missing  :', with_string_missing)
-print('Moda     :', modas)
-print('Nulos categóricos restantes -> train:', X_train[cols_cat].isnull().sum().sum(),
-      '| test:', X_test[cols_cat].isnull().sum().sum())
 
-#renombrar etiquetas de variables categoricas
-X_train = utils.aplicar_mapeo(
-    X_train, 'Grado_Academico', diccionarios_mapeos.mapa_grado
-)
-X_test = utils.aplicar_mapeo(
-    X_test, 'Grado_Academico', diccionarios_mapeos.mapa_grado
-)
+if __name__ == '__main__':
+    X_train, X_test, y_train, y_test = cargar_split()
+    print(f"Cantidad de registros: {len(X_train) + len(X_test)}")
+    print('Train:', X_train.shape, '| Test:', X_test.shape)
+    print(pd.concat([
+        y_train.value_counts(normalize=True).rename('train'),
+        y_test.value_counts(normalize=True).rename('test'),
+    ], axis=1))
 
+    preprocesador = build_preprocessor()
+    X_train_t = preprocesador.fit_transform(X_train)
+    X_test_t = preprocesador.transform(X_test)
+    print('Features tras preprocesar:', X_train_t.shape[1])
+
+    guardar(X_train_t, X_test_t, y_train, y_test)
+    print(f"Datasets guardados en {config.CARPETA_SALIDA}")

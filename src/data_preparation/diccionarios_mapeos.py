@@ -5,7 +5,7 @@ mapa_grado = {
     'primaria': 'primaria',
     'secundaria': 'secundaria',
     'bachillerato': 'bachillerato',
-    'ninguno': 'otra',
+    'ninguno': 'OTRA',
 
     'universitario': 'universitario',
     'universidad': 'universidad',
@@ -49,7 +49,15 @@ mapa_riesgo = {
     '-': 'R_EXCELENTE'   # ruido imputado a la categoría mayoritaria
 }
 
-mapa_marcas = {'marca a': 'MARCA_PRINCIPAL'} 
+mapa_marcas = {
+    'marca a': 'MARCA_PRINCIPAL',
+    'marca b': 'OTRA',
+    'marca c': 'OTRA',
+    'marca d': 'OTRA',
+    'marca e': 'OTRA',
+    'marca f': 'OTRA',
+    'marca g': 'OTRA',
+}
 
 mapa_perfil = {
     'empleado': 'EMPLEADO',
@@ -63,6 +71,7 @@ mapa_contrato = {
     'libre nombramiento': 'ESTABLE',
     'provisionalidad': 'ESTABLE',
     'termino fijo': 'ESTABLE',
+    'propiedad': 'ESTABLE',
 
     'por obra o labor': 'TEMPORAL',
     'temporal': 'TEMPORAL',
@@ -70,5 +79,46 @@ mapa_contrato = {
     'independiente sin establecimiento': 'INDEPENDIENTE',
     'independiente con establecimiento': 'INDEPENDIENTE',
 
-    'otra': 'otra',}
+    'otra': 'OTRA',
+}
+
+mapa_subtipo = {
+    'info': 'INFO',
+    'form': 'FORM',
+}
+
+mapa_garante = {
+    'si': 'CON_GARANTE',
+    'no': 'SIN_GARANTE',
+}
+
+mapa_region = {
+    'region_a': 'REGION_A',
+    'region_b': 'REGION_B',
+    'region_c': 'REGION_C',
+    'region_d': 'REGION_D',
+    'region_e': 'REGION_E',
+    'region_f': 'REGION_F',
+    'region_g': 'REGION_G',
+}
+
+mapa_sexo = {
+    'f': 'FEMENINO',
+    'm': 'MASCULINO',
+}
+
+MAPEOS_CATEGORICOS = {
+    'Categoria_Articulo': mapa_marcas,
+    'Clase_Contrato': mapa_contrato,
+    'Clasificacion_Subtipo': mapa_subtipo,
+    'Condicion_Habitacional': mapa_vivienda,
+    'Grado_Academico': mapa_grado,
+    'Historial_Pago': mapa_habito,
+    'Nota_Crediticia': mapa_riesgo,
+    'Perfil_Laboral': mapa_perfil,
+    'Posee_Garante': mapa_garante,
+    'Region_Geografica': mapa_region,
+    'Sexo': mapa_sexo,
+    'Situacion_Conyugal': mapa_civil,
+}
  
