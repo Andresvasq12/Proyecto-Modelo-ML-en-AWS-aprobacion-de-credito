@@ -25,3 +25,17 @@ proyecto-modelo-ml = "proyecto_modelo_ml:main"
 [build-system]
 requires = ["uv_build>=0.12.23,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+# Lo que necesita la imagen de SageMaker además de las dependencias base
+# (sagemaker-mlflow: permite usar el ARN de la MLflow App como MLFLOW_TRACKING_URI)
+aws = [
+    "boto3>=1.44.9",
+    "sagemaker-mlflow>=0.5.0",
+]
+# Lo que se usa en local para crear la infraestructura (boto3) y lanzar jobs y
+# pipelines (SageMaker Python SDK v3: ModelTrainer, sagemaker.mlops)
+infra = [
+    { include-group = "aws" },
+    "sagemaker>=3.30,<4",
+]
