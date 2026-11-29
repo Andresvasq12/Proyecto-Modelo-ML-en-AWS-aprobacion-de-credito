@@ -26,6 +26,10 @@ ROL_SAGEMAKER = os.environ.get('ROL_SAGEMAKER', infra.ROL_SAGEMAKER)
 TAG_IMAGEN = os.environ.get('TAG_IMAGEN', 'latest')
 DOCKERFILE = 'aws_sagemaker/Dockerfile'
 
+# Imagen prebuilt de scikit-learn (AWS) para el training job: el código se sube aparte
+# (script mode). 1.2-1 trae Python 3.9 y no sirve con pandas>=3 / requires-python>=3.12
+VERSION_SKLEARN = os.environ.get('VERSION_SKLEARN', '1.9-0')
+
 # --- S3 ---
 PREFIJO_RAW = 'raw/'                 # en el bucket de datos (canal "raw" del training job)
 PREFIJO_ENTRENAMIENTO = 'training/'  # en el bucket de artefactos (model.tar.gz, output.tar.gz)

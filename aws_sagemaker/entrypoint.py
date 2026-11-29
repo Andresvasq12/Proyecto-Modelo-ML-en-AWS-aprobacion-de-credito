@@ -9,6 +9,13 @@ from pathlib import Path
 
 SALIDA = Path('/opt/ml/output')
 
+# Raíz del código (la carpeta que contiene src/ y aws_sagemaker/). Al ejecutar
+# `python aws_sagemaker/entrypoint.py`, Python solo agrega aws_sagemaker/ a sys.path, así
+# que `src` no se encontraría o se resolvería a otro paquete `src` instalado en la imagen.
+# Funciona igual en la imagen propia (/opt/ml/code) y en script mode (/opt/ml/input/data/code)
+RAIZ_CODIGO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ_CODIGO))
+
 
 def entrenar() -> None:
     # Si el job recibe MLFLOW_TRACKING_URI (el pipeline le pasa el ARN de la MLflow App),

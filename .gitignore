@@ -8,3 +8,16 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Credenciales (nunca al repo: usar `aws configure`)
+*accessKeys*.csv
+.env
+
+# Artefactos locales de MLflow / entrenamiento
+mlflow.db
+mlruns/
+models/*
+!models/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+.ipynb_checkpoints/
